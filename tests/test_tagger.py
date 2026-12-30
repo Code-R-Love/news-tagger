@@ -92,6 +92,45 @@ def test_a_run_that_cannot_reach_the_model_is_logged(story, monkeypatch):
     assert (run["result"], run["cost_usd"]) == ("failed", "")
 
 
+def test_empty_story_is_logged_without_calling_the_model(story, monkeypatch):
+    story.write_text(" \n\t", encoding="utf-8")
+
+    def unexpected(*_):
+        pytest.fail("An empty story must not reach the model")
+
+    monkeypatch.setattr(tagger, "build_model", unexpected)
+    with pytest.raises(ValueError, match="story file is empty"):
+        tagger.process(story, CONFIG)
+    [run] = read_log(story.parent)
+    assert run["result"] == "failed"
+
+
+def test_missing_story_is_logged(story):
+    with pytest.raises(FileNotFoundError):
+        tagger.process(story.parent / "missing.txt", CONFIG)
+    [run] = read_log(story.parent)
+    assert (run["result"], run["story"]) == ("failed", "missing.txt")
+
+
+def test_repeated_runs_in_the_same_second_preserve_both_records(story, monkeypatch):
+    real_datetime = tagger.datetime
+    fixed_time = real_datetime(2026, 12, 30, tzinfo=tagger.timezone.utc)
+
+    class FrozenDatetime(real_datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return fixed_time
+
+    monkeypatch.setattr(tagger, "datetime", FrozenDatetime)
+    monkeypatch.setattr(tagger, "tag_story", lambda *_: (GOOD_TAGS, USAGE))
+    first, _, first_path = tagger.process(story, CONFIG)
+    second, _, second_path = tagger.process(story, CONFIG)
+    assert first_path != second_path
+    assert json.loads(Path(first_path).read_text(encoding="utf-8")) == first
+    assert json.loads(Path(second_path).read_text(encoding="utf-8")) == second
+    assert len(read_log(story.parent)) == 2
+
+
 def test_s3_upload_uses_the_right_bucket_and_name():
     config = {
         "storage": "s3",

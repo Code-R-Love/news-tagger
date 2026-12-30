@@ -51,12 +51,28 @@ The Bedrock prices in `config.json` were checked in December 2026. Compare them 
 Prompts are versioned files. To change one, copy it to a new version such as `prompts/v3.md`, set `prompt_version` in `config.json`, then run:
 
 ```
-.venv\Scripts\python -m pytest tests/test_prompt.py
+.venv\Scripts\python -m pytest --run-integration tests/test_prompt.py
 ```
 
 This sends the sample stories to the real model and checks the topics, the length of the summary and the numbers. `tests/test_tagger.py` checks the rest of the code and needs no AI model or AWS account.
 
 Version 2 names the fields the agent must fill in, so it more often answers in one step. On the three sample stories it used about 40% fewer tokens than version 1.
+
+That comparison is reported by the original project; its raw benchmark results are not included in this repository.
+
+## Development and tests
+
+Run the offline tests without an Ollama server or AWS credentials:
+
+```
+.venv\Scripts\python -m pytest -q
+```
+
+Live-model tests are skipped unless you pass `--run-integration`. They use your current `config.json`; Bedrock calls can incur charges. GitHub Actions runs only offline checks on Python 3.10 and 3.14.
+
+Empty stories are rejected before contacting the model. Input-read failures are recorded in `runs.csv`. Each output filename includes a random run identifier so repeated runs of the same story do not overwrite each other.
+
+The first Git commit preserves the project supplied in the ZIP. See [REVIEW.md](REVIEW.md) for the code review, current limitations, and a prioritised expansion plan.
 
 ## Limits
 

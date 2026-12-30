@@ -12,6 +12,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
+from uuid import uuid4
 
 import boto3
 from pydantic import BaseModel, Field
@@ -131,7 +132,6 @@ def log_run(row: dict) -> None:
 def process(story_path: Path, config: dict) -> tuple[dict, dict, str]:
     """Tag one story, save the record and log the run, even when the run fails."""
     settings = config[config["provider"]]
-    story = story_path.read_text(encoding="utf-8").strip()
     started = datetime.now(timezone.utc)
     clock = time.perf_counter()
     run = dict.fromkeys(LOG_COLUMNS, "") | {
@@ -142,6 +142,9 @@ def process(story_path: Path, config: dict) -> tuple[dict, dict, str]:
         "prompt": config["prompt_version"],
     }
     try:
+        story = story_path.read_text(encoding="utf-8").strip()
+        if not story:
+            raise ValueError("The story file is empty. Supply a news story to tag.")
         prompt = load_prompt(config["prompt_version"])
         tags, usage = tag_story(story, build_model(config), prompt)
         run["input_tokens"] = usage["inputTokens"]
@@ -159,7 +162,7 @@ def process(story_path: Path, config: dict) -> tuple[dict, dict, str]:
             "prompt_version": config["prompt_version"],
             "created_at": run["time"],
         }
-        name = f"{story_path.stem}-{started:%Y%m%dT%H%M%SZ}"
+        name = f"{story_path.stem}-{started:%Y%m%dT%H%M%SZ}-{uuid4().hex}"
         saved_to = save_record(record, name, config)
         run["result"] = "ok"
     finally:

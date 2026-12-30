@@ -10,6 +10,8 @@ ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 import tagger
 
+pytestmark = pytest.mark.integration
+
 EXPECTED_TOPIC = {
     "ferry-cancellations.txt": "transport",
     "library-vote.txt": "politics",
