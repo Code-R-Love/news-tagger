@@ -4,13 +4,13 @@
 
 **A local editorial desk for turning news articles into reviewed summaries and topic tags.**
 
-## Use it online — your PC can be off
+## Use it online on GitHub Pages
 
-Open **[your private online dashboard](https://newsroom-editorial-desk.tsmartbrains.chatgpt.site)** and sign in with your ChatGPT account. The website and cloud database run independently of your home PC. The public source for this edition is in [`online/`](online/).
+Open **[Newsroom on GitHub Pages](https://code-r-love.github.io/news-tagger/)**. No ChatGPT sign-in or running home PC is required. Source code is under [`web/`](web/), and successful pushes to `main` deploy automatically through GitHub Actions.
 
-The free online edition offers **Quick source extract** (deterministic, not generative AI) and optional **Browser AI**, which downloads a free summarisation model and runs it on the device visiting the site. Browser AI reads the first 3,500 characters and needs the tab open until it finishes. Topic suggestions use keywords and are editable. No paid AI API or local Ollama connection is configured for this edition. Browser performance and normal hosting usage limits apply.
+The free web edition offers **Quick source extract** (not generative AI) and optional **Browser AI**, which downloads a free summarisation model and runs on your current device. Browser AI reads the first 3,500 characters. Topic suggestions use keywords and are editable.
 
-Online articles and reviews are stored in the private cloud database, excluded from GitHub. Access is currently restricted to the owner. Local desktop records are separate and are not uploaded or synchronised automatically. See the [online README](online/README.md) for the full differences, privacy and deployment notes.
+Your news and reviews stay in the browser on the device you are using. There is no shared cloud database or automatic device synchronisation. Use **Backup** to save the complete workspace and **Restore** to move it to another device. See the [web README](web/README.md) for privacy, model-download and browser-storage details.
 
 Add a story, let AI find the essentials, then compare the result with the original. Edit the summary and tags, leave review notes, and approve or reject it. The dashboard keeps the source article, original AI draft and saved review history together.
 

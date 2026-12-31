@@ -4,7 +4,7 @@ Reviewed on 30 December 2026.
 
 **Update:** The local review dashboard is now implemented. See [README.md](README.md) for how to run it and [DASHBOARD.md](DASHBOARD.md) for its architecture and verification. The findings below describe the initial CLI review; dashboard input limits, SQLite transactions and the review workflow address parts of that original roadmap. Remaining evaluation and cloud-verification limitations still apply.
 
-**Online edition:** A private hosted workspace with D1 storage is also implemented under [online/](online/). It works independently of the local PC and uses explicitly labelled source-extraction or browser-AI drafting, with keyword-based editable topic suggestions. This does not verify the original CLI's AWS Bedrock/S3 settings.
+**Online edition:** A static GitHub Pages workspace is implemented under [web/](web/). It runs independently of the home PC, uses browser storage with backup/restore, and provides explicitly labelled source-extraction or browser-AI drafting with editable keyword suggestions. This does not verify the original CLI AWS settings.
 
 ## What this project is
 

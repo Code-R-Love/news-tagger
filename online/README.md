@@ -1,3 +1,5 @@
+> **Superseded:** The current online dashboard is hosted on GitHub Pages, with source in [../web/](../web/). This earlier cloud implementation is retained for reference and is not used by GitHub Pages.
+
 # Newsroom online
 
 A private, hosted edition of [News tagger](https://github.com/Code-R-Love/news-tagger). It works from a browser while the owner's home PC and Ollama server are off.

@@ -1,6 +1,6 @@
 # Dashboard implementation
 
-The notes below describe the local Python dashboard. A separate private online edition is now deployed at https://newsroom-editorial-desk.tsmartbrains.chatgpt.site and its source is under [online/](online/). It uses a hosted D1 database and free source-extraction/browser-AI modes instead of your PC's Ollama server. The online build, 10 API tests and type checks passed; browser QA generated a real AI summary and verified an edited approval after reload. Hosted API verification confirmed the production cloud database is available and starts without local test records.
+The notes below describe the local Python dashboard. The online edition is hosted directly on GitHub Pages at https://code-r-love.github.io/news-tagger/ with source under [web/](web/). It uses browser storage, complete JSON backup/restore, and free source-extraction/browser-AI modes. No ChatGPT sign-in, cloud database or local PC connection is needed. Its 14 storage and workflow tests cover persistence, concurrent edits, backups, validation and exports.
 
 ## Architecture
 
