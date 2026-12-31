@@ -24,3 +24,21 @@ jobs:
         with:
           node-version: '22'
       - run: node --check static/dashboard.js
+
+  online-dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: online
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: online/package-lock.json
+      - run: npm ci --include=dev --include=optional --no-audit --no-fund
+      - run: npm test
+      - run: node --check public/static/dashboard.js
+      - run: npx tsc --noEmit
+      - run: npm run build

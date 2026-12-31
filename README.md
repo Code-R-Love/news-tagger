@@ -4,6 +4,14 @@
 
 **A local editorial desk for turning news articles into reviewed summaries and topic tags.**
 
+## Use it online — your PC can be off
+
+Open **[your private online dashboard](https://newsroom-editorial-desk.tsmartbrains.chatgpt.site)** and sign in with your ChatGPT account. The website and cloud database run independently of your home PC. The public source for this edition is in [`online/`](online/).
+
+The free online edition offers **Quick source extract** (deterministic, not generative AI) and optional **Browser AI**, which downloads a free summarisation model and runs it on the device visiting the site. Browser AI reads the first 3,500 characters and needs the tab open until it finishes. Topic suggestions use keywords and are editable. No paid AI API or local Ollama connection is configured for this edition. Browser performance and normal hosting usage limits apply.
+
+Online articles and reviews are stored in the private cloud database, excluded from GitHub. Access is currently restricted to the owner. Local desktop records are separate and are not uploaded or synchronised automatically. See the [online README](online/README.md) for the full differences, privacy and deployment notes.
+
 Add a story, let AI find the essentials, then compare the result with the original. Edit the summary and tags, leave review notes, and approve or reject it. The dashboard keeps the source article, original AI draft and saved review history together.
 
 Built with Python, Flask, SQLite and [Strands Agents](https://strandsagents.com). Uses Ollama by default, with optional Amazon Bedrock support. No Node.js build step, external fonts or frontend CDN is required.
@@ -64,7 +72,7 @@ Repeated generations require confirmation in the dashboard and reset review note
 
 Input limits: headlines 3–200 characters, articles 40–24,000 characters, summaries 20–500 characters, notes up to 2,000 characters. The library displays the latest 500 matching stories; approved exports include all approved records. One model worker processes a queue of up to 20 pending stories. Model generation time depends on your computer and model.
 
-## Your data and privacy
+## Your data and privacy — local desktop edition
 
 - The dashboard binds to **127.0.0.1** and is intended for one user on one computer. It is not an authenticated public web service. Run only one instance against a database.
 - Articles, summaries, review notes, model usage and activity history are stored in **`data/newsroom.sqlite3`**. The `data/` directory and SQLite files are excluded from Git. Pushing code does **not** publish your articles or reviews.
