@@ -1,7 +1,11 @@
 """Editorial workflow tests; no network, Ollama or AWS account required."""
 
 import json
+import socket
+import subprocess
+import sys
 from concurrent.futures import Future
+from pathlib import Path
 
 import pytest
 
@@ -227,3 +231,19 @@ def test_body_and_headline_are_returned_as_data_not_html(desk):
     article = add(client, headers, title='<img src=x onerror="alert(1)">', body="<script>alert('news')</script> This article contains markup that should be shown as text.").json
     assert client.get(f'/api/articles/{article["id"]}').is_json
     assert b"onerror" not in client.get("/").data
+
+
+def test_second_launcher_does_not_touch_database_when_port_is_busy(tmp_path):
+    database = tmp_path / "untouched.sqlite3"
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        port = listener.getsockname()[1]
+        result = subprocess.run(
+            [sys.executable, str(Path(__file__).parents[1] / "dashboard.py"),
+             "--port", str(port), "--database", str(database)],
+            capture_output=True, text=True, timeout=30,
+        )
+    assert result.returncode == 1
+    assert "already in use" in result.stderr
+    assert not database.exists()

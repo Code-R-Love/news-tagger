@@ -6,6 +6,7 @@ import hmac
 import io
 import json
 import secrets
+import socket
 import sqlite3
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -354,4 +355,10 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=5050)
     parser.add_argument("--database", type=Path, help="Optional path to a separate local database")
     args = parser.parse_args()
+    # Check the port before recovery touches the database of a running desk.
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        try:
+            listener.bind(("127.0.0.1", args.port))
+        except OSError:
+            parser.exit(1, f"Port {args.port} is already in use or unavailable. Open the running dashboard or choose --port.\n")
     create_app(args.database).run(host="127.0.0.1", port=args.port, debug=False, use_reloader=False)

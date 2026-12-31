@@ -17,7 +17,7 @@ The application is a local, single-user tool. It does not provide user accounts,
 
 ## Verification
 
-The local offline suite passed 37 tests with 3 real-model prompt tests skipped. Dependencies passed `pip check` and JavaScript passed Node's syntax check.
+The local offline suite passed 38 tests with 3 real-model prompt tests skipped. Dependencies passed `pip check` and JavaScript passed Node's syntax check. A startup regression test verifies that launching on an occupied port exits before touching a database.
 
 Browser verification used a separate ignored test database and the installed `qwen2.5:3b` Ollama model:
 
