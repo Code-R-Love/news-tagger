@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A local editorial workspace to summarise, tag and review your news."
+    />
+    <title>Newsroom — News tagger</title>
+    <link rel="icon" href="data:," />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='dashboard.css') }}"
+    />
+    <script
+      src="{{ url_for('static', filename='dashboard.js') }}"
+      defer
+    ></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to workspace</a>
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="/" aria-label="Newsroom home"
+        ><span class="brand-mark">n<span>.</span></span
+        ><span
+          >newsroom<span class="brand-caption">THE EDITORIAL DESK</span></span
+        ></a
+      >
+      <div class="workspace-label">
+        <span class="workspace-avatar">N</span>
+        <div>Your workspace<small>Personal edition</small></div>
+        <span class="local-pill">LOCAL</span>
+      </div>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav id="navigation">
+        <button class="nav-item active" data-filter="all">
+          <span class="nav-icon">▦</span>All stories<span
+            class="nav-count"
+            id="nav-total"
+            >0</span
+          >
+        </button>
+        <button class="nav-item" data-filter="needs_review">
+          <span class="nav-icon">◷</span>Needs review<span
+            class="nav-count"
+            id="nav-review"
+            >0</span
+          >
+        </button>
+        <button class="nav-item" data-filter="approved">
+          <span class="nav-icon">✓</span>Approved<span
+            class="nav-count"
+            id="nav-approved"
+            >0</span
+          >
+        </button>
+        <button class="nav-item" data-filter="draft">
+          <span class="nav-icon">▤</span>Drafts
+        </button>
+        <button class="nav-item" data-filter="failed">
+          <span class="nav-icon">!</span>Unsuccessful
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="quiet-card">
+          <span class="quiet-symbol">✦</span
+          ><strong>AI assists. You decide.</strong>
+          <p>Every summary stays in review until you approve it.</p>
+        </div>
+        <div class="connection">
+          <span class="dot"></span>
+          <div id="provider-label">
+            Loading model…<small id="model-label"
+              >Connecting to workspace</small
+            >
+          </div>
+        </div>
+        <p class="sidebar-footer">NEWS TAGGER <span>v1.0 / LOCAL DESK</span></p>
+      </div>
+    </aside>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="breadcrumb">
+          Workspace <span>/</span>
+          <strong id="breadcrumb-current">Overview</strong>
+        </div>
+        <div class="topbar-right">
+          <span class="privacy-label"
+            ><span class="dot"></span> Stored on this device</span
+          ><span class="profile-avatar" aria-label="Personal workspace">N</span>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <section id="overview-view">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow" id="today">YOUR EDITORIAL WORKSPACE</p>
+              <h1>A clearer view of the news.</h1>
+              <p class="lede">
+                Add a story. Find the essentials. Make the final call.
+              </p>
+            </div>
+            <button class="button primary" id="add-story">
+              <span aria-hidden="true">＋</span> Add news
+            </button>
+          </div>
+
+          <div class="metrics" aria-label="Story counts">
+            <button class="metric" data-filter="all">
+              <span class="metric-label"
+                >All stories <span class="metric-icon">▤</span></span
+              ><strong id="metric-total">0</strong
+              ><span class="metric-caption">In your workspace</span>
+            </button>
+            <button class="metric" data-filter="needs_review">
+              <span class="metric-label"
+                >Needs review <span class="metric-icon amber">◷</span></span
+              ><strong id="metric-review">0</strong
+              ><span class="metric-caption"
+                ><span class="mini-dot amber-bg"></span> Awaiting your
+                decision</span
+              >
+            </button>
+            <button class="metric" data-filter="approved">
+              <span class="metric-label"
+                >Approved <span class="metric-icon green">✓</span></span
+              ><strong id="metric-approved">0</strong
+              ><span class="metric-caption"
+                ><span class="mini-dot green-bg"></span> Ready to use</span
+              >
+            </button>
+            <button class="metric" data-filter="processing">
+              <span class="metric-label"
+                >In progress <span class="metric-icon blue">↗</span></span
+              ><strong id="metric-processing">0</strong
+              ><span class="metric-caption">Queued or generating</span>
+            </button>
+          </div>
+
+          <section class="library" aria-labelledby="library-title">
+            <div class="library-heading">
+              <div>
+                <h2 id="library-title">
+                  Story library
+                  <span id="library-count" class="count-pill">0</span>
+                </h2>
+                <p>Your stories, from first draft to final approval.</p>
+              </div>
+              <div class="export-group">
+                <span>Export approved</span
+                ><a
+                  class="button subtle small"
+                  href="/api/export?format=csv"
+                  download
+                  >CSV ↓</a
+                ><a
+                  class="button subtle small"
+                  href="/api/export?format=json"
+                  download
+                  >JSON ↓</a
+                >
+              </div>
+            </div>
+            <div class="library-toolbar">
+              <div class="tabs" role="group" aria-label="Quick filters">
+                <button class="tab active" data-filter="all">All stories</button
+                ><button class="tab" data-filter="needs_review">
+                  Needs review</button
+                ><button class="tab" data-filter="approved">Approved</button>
+              </div>
+              <div class="search-group">
+                <label class="search"
+                  ><span aria-hidden="true">⌕</span
+                  ><input
+                    id="search"
+                    type="search"
+                    placeholder="Search stories…"
+                    aria-label="Search headlines and article text" /></label
+                ><select id="status-filter" aria-label="Filter by status">
+                  <option value="all">All statuses</option>
+                  <option value="needs_review">Needs review</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="draft">Draft</option>
+                  <option value="processing">In progress</option>
+                  <option value="queued">Queued</option>
+                  <option value="generating">Generating</option>
+                  <option value="failed">Unsuccessful</option>
+                </select>
+              </div>
+            </div>
+            <div
+              id="library-error"
+              class="inline-error"
+              role="alert"
+              hidden
+            ></div>
+            <div class="table-wrap" id="table-wrap" hidden>
+              <table>
+                <thead>
+                  <tr>
+                    <th>STORY</th>
+                    <th>TOPICS</th>
+                    <th>STATUS</th>
+                    <th>ADDED</th>
+                    <th><span class="sr-only">Open</span></th>
+                  </tr>
+                </thead>
+                <tbody id="story-rows"></tbody>
+              </table>
+            </div>
+            <div id="empty-state" class="empty-state">
+              <div class="empty-illustration">
+                <span class="paper-line"></span><span class="paper-line"></span
+                ><span class="paper-line short"></span
+                ><span class="paper-badge">✦</span>
+              </div>
+              <p class="eyebrow">A FRESH START</p>
+              <h3>Your next story starts here.</h3>
+              <p>
+                Add a news article and turn it into a concise<br />summary with
+                clear, consistent topic tags.
+              </p>
+              <div>
+                <button id="empty-add" class="button primary">
+                  ＋ Add your first story</button
+                ><button id="try-sample" class="button subtle">
+                  Try a sample ↗
+                </button>
+              </div>
+              <small
+                >Paste an article or upload a .txt file. Your review comes
+                next.</small
+              >
+            </div>
+            <div id="no-results" class="empty-state compact" hidden>
+              <h3>No matching stories.</h3>
+              <p>Try another search or status filter.</p>
+              <button id="clear-filters" class="button subtle">
+                Clear filters
+              </button>
+            </div>
+            <div class="library-footer">
+              <span id="result-count">No stories yet</span
+              ><span><span class="mini-dot"></span> Human review, always</span>
+            </div>
+          </section>
+          <div class="workflow-note">
+            <span class="note-number">01</span>
+            <div>
+              <strong>Capture the story</strong
+              ><span>Paste news or upload a text file.</span>
+            </div>
+            <span class="workflow-arrow">→</span
+            ><span class="note-number">02</span>
+            <div>
+              <strong>Let AI find the essentials</strong
+              ><span>Get a summary and suggested topics.</span>
+            </div>
+            <span class="workflow-arrow">→</span
+            ><span class="note-number">03</span>
+            <div>
+              <strong>Review with confidence</strong
+              ><span>Edit, approve and export.</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="review-view" hidden aria-labelledby="review-title">
+          <button class="back-link" id="back-to-library">
+            ← Back to story library
+          </button>
+          <div class="review-heading">
+            <div>
+              <div class="review-kicker">
+                <span class="eyebrow">EDITORIAL REVIEW</span
+                ><span id="review-status" class="status"></span>
+              </div>
+              <h1 id="review-title"></h1>
+              <p id="review-meta" class="lede"></p>
+            </div>
+            <button id="generate-button" class="button primary">
+              ✦ Generate summary
+            </button>
+          </div>
+          <div
+            id="generation-banner"
+            class="generation-banner"
+            role="status"
+            hidden
+          ></div>
+          <div class="review-grid">
+            <section class="panel source-panel">
+              <div class="panel-heading">
+                <h2>Source article</h2>
+                <span id="word-count" class="muted"></span>
+              </div>
+              <div class="source-link-wrap">
+                <a
+                  id="source-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                  >Open original source ↗</a
+                ><span id="no-source" class="muted"
+                  >Pasted article · original text preserved</span
+                >
+              </div>
+              <div id="source-body" class="source-body"></div>
+            </section>
+            <section class="panel editor-panel">
+              <div class="panel-heading">
+                <h2>Summary &amp; tags</h2>
+                <span id="unsaved-label" class="unsaved" hidden
+                  >Unsaved changes</span
+                >
+              </div>
+              <div id="review-placeholder" class="review-placeholder">
+                <span>✦</span>
+                <h3>The essentials, a little closer.</h3>
+                <p>
+                  Generate a summary, then compare it with the source and make
+                  any corrections.
+                </p>
+              </div>
+              <form id="review-form" hidden>
+                <div class="field-heading">
+                  <label for="summary">Summary</label
+                  ><button
+                    type="button"
+                    id="restore-original"
+                    class="text-button"
+                  >
+                    Restore AI draft
+                  </button>
+                </div>
+                <textarea
+                  id="summary"
+                  rows="6"
+                  minlength="20"
+                  maxlength="500"
+                  required
+                ></textarea>
+                <div class="field-help">
+                  <span>Keep it factual. One or two sentences work best.</span
+                  ><span id="summary-count">0 / 500</span>
+                </div>
+                <div id="number-warning" class="number-warning" hidden></div>
+                <fieldset class="topics-field">
+                  <legend>
+                    Topic tags
+                    <span class="muted">Choose 1–3, most important first</span>
+                  </legend>
+                  <div id="topic-options" class="topic-options"></div>
+                  <p id="topic-order" class="field-help"></p>
+                </fieldset>
+                <label for="review-notes"
+                  >Review notes <span class="muted">Optional</span></label
+                ><textarea
+                  id="review-notes"
+                  rows="3"
+                  maxlength="2000"
+                  placeholder="Corrections, context or reasons for your decision…"
+                ></textarea>
+                <p class="review-reminder">
+                  Check names, numbers and meaning against the source. Matching
+                  numbers do not establish factual accuracy.
+                </p>
+                <div class="review-actions">
+                  <button
+                    type="button"
+                    id="save-review"
+                    class="button secondary"
+                  >
+                    Save edits</button
+                  ><button
+                    type="button"
+                    id="reject-review"
+                    class="button danger"
+                  >
+                    Reject</button
+                  ><button
+                    type="submit"
+                    id="approve-review"
+                    class="button approve"
+                  >
+                    ✓ Approve story
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  id="reopen-review"
+                  class="text-button reopen"
+                  hidden
+                >
+                  Reopen for review
+                </button>
+              </form>
+              <div id="model-meta" class="model-meta" hidden></div>
+            </section>
+          </div>
+          <section class="panel history-panel">
+            <div class="panel-heading">
+              <h2>Activity</h2>
+              <span class="muted">Saved on this device</span>
+            </div>
+            <ol id="history-list"></ol>
+          </section>
+        </section>
+        <footer class="page-footer">
+          <span>Newsroom / Powered by News tagger</span
+          ><span>Thoughtful automation. Editorial judgement.</span>
+        </footer>
+      </main>
+    </div>
+
+    <dialog id="add-dialog" aria-labelledby="dialog-title">
+      <form id="add-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">CAPTURE THE STORY</p>
+            <h2 id="dialog-title">Add news to your desk.</h2>
+          </div>
+          <button
+            type="button"
+            id="close-dialog"
+            class="icon-button"
+            aria-label="Close add news"
+          >
+            ×
+          </button>
+        </div>
+        <p class="dialog-intro">
+          Bring the article. We’ll help you find the essentials.
+        </p>
+        <label for="article-title">Headline</label
+        ><input
+          id="article-title"
+          type="text"
+          minlength="3"
+          maxlength="200"
+          placeholder="Give this story a clear headline"
+          required
+        />
+        <div class="field-heading">
+          <label for="article-body">Article text</label
+          ><label class="upload-button" for="article-file">↑ Upload .txt</label
+          ><input
+            type="file"
+            id="article-file"
+            class="sr-only"
+            accept=".txt,text/plain"
+          />
+        </div>
+        <textarea
+          id="article-body"
+          rows="9"
+          minlength="40"
+          maxlength="24000"
+          placeholder="Paste the full news article here…"
+          required
+        ></textarea>
+        <div class="field-help">
+          <span>40–24,000 characters · UTF-8 text</span
+          ><span id="article-count">0 / 24,000</span>
+        </div>
+        <label for="article-url"
+          >Source URL <span class="muted">Optional</span></label
+        ><input
+          id="article-url"
+          type="url"
+          maxlength="2000"
+          placeholder="https://…"
+        />
+        <p class="field-help">For attribution only. The page is not fetched.</p>
+        <label class="checkbox-label"
+          ><input id="generate-now" type="checkbox" checked /><span
+            >Generate a summary and tags after adding<small
+              id="generation-disclosure"
+              >Uses the model in your configuration.</small
+            ></span
+          ></label
+        >
+        <div id="add-error" class="inline-error" role="alert" hidden></div>
+        <div class="dialog-footer">
+          <button type="button" id="cancel-add" class="button secondary">
+            Cancel</button
+          ><button type="submit" id="submit-add" class="button primary">
+            Add story & generate ↗
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>

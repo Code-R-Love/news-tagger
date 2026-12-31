@@ -2,6 +2,8 @@
 
 Reviewed on 30 December 2026.
 
+**Update:** The local review dashboard is now implemented. See [README.md](README.md) for how to run it and [DASHBOARD.md](DASHBOARD.md) for its architecture and verification. The findings below describe the initial CLI review; dashboard input limits, SQLite transactions and the review workflow address parts of that original roadmap. Remaining evaluation and cloud-verification limitations still apply.
+
 ## What this project is
 
 A small Python command-line tool for editorial assistance. It reads one UTF-8 news story, asks a Strands agent for a short summary and up to three predefined topic tags, validates the output with Pydantic, and writes a JSON record. It supports Ollama locally and has an optional Amazon Bedrock provider and S3 storage. It records token use, estimated cost and duration in a CSV log.
